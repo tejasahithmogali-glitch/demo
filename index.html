@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Organize and track your student tasks in one place.">
+  <title>Student Task Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar navigation switches between dashboard views. -->
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#view-overview" aria-label="Student Dashboard home">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span>StudySpace</span>
+      </a>
+      <nav class="sidebar-nav" aria-label="Dashboard navigation">
+        <button class="nav-button active" type="button" data-view="overview" aria-current="page">Overview</button>
+        <button class="nav-button" type="button" data-view="assignments">Assignments</button>
+        <button class="nav-button" type="button" data-view="attendance">Attendance</button>
+        <button class="nav-button" type="button" data-view="subjects">Subjects</button>
+      </nav>
+      <p class="sidebar-note">One step at a time. Keep learning.</p>
+    </aside>
+
+    <!-- Main content area contains one panel for each sidebar destination. -->
+    <main class="dashboard">
+      <header class="dashboard-header">
+        <div>
+          <p class="eyebrow">STUDENT WORKSPACE</p>
+          <h1>Student Dashboard</h1>
+          <p>Keep track of assignments, attendance, and subject progress.</p>
+        </div>
+        <button
+          class="mobile-menu-button"
+          id="mobile-menu-button"
+          type="button"
+          aria-controls="sidebar"
+          aria-expanded="false"
+        >Menu</button>
+      </header>
+
+      <!-- Overview shows a quick summary of assignment progress. -->
+      <section class="view-panel" id="view-overview" data-view-panel="overview">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">YOUR PROGRESS</p>
+            <h2>Overview</h2>
+          </div>
+          <button class="primary-button quick-link" type="button" data-go-to="assignments">Add assignment</button>
+        </div>
+        <section class="task-summary overview-summary" aria-label="Assignment summary">
+          <article class="summary-card">
+            <h3>Total Assignments</h3>
+            <p id="total-tasks" aria-live="polite">0</p>
+          </article>
+          <article class="summary-card">
+            <h3>Completed</h3>
+            <p id="completed-tasks" aria-live="polite">0</p>
+          </article>
+          <article class="summary-card">
+            <h3>Still To Do</h3>
+            <p id="remaining-tasks" aria-live="polite">0</p>
+          </article>
+        </section>
+        <section class="task-list-section overview-list" aria-labelledby="upcoming-heading">
+          <div class="section-heading compact-heading">
+            <div>
+              <p class="eyebrow">STAY ON TRACK</p>
+              <h2 id="upcoming-heading">Your Assignments</h2>
+            </div>
+            <button class="text-button" type="button" data-go-to="assignments">View all</button>
+          </div>
+          <ul id="overview-task-list" aria-live="polite">
+            <li class="empty-state">No assignments yet. Add one to get started!</li>
+          </ul>
+        </section>
+      </section>
+
+      <!-- Add and search assignments, then mark them complete or delete them. -->
+      <section class="view-panel" id="view-assignments" data-view-panel="assignments" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">PLAN YOUR WORK</p>
+            <h2>Assignments</h2>
+          </div>
+        </div>
+        <section class="task-entry" aria-labelledby="add-task-heading">
+          <h3 id="add-task-heading">Add an Assignment</h3>
+          <form id="task-form">
+            <label for="task-input">Assignment name</label>
+            <div class="task-entry-controls">
+              <input
+                type="text"
+                id="task-input"
+                name="task"
+                placeholder="For example, read chapter 3"
+                required
+              >
+              <button class="primary-button" type="submit">Add Assignment</button>
+            </div>
+            <div class="task-options">
+              <div>
+                <label for="task-subject">Subject</label>
+                <select id="task-subject" name="subject">
+                  <option value="General">General</option>
+                  <option value="Mathematics">Mathematics</option>
+                  <option value="Science">Science</option>
+                  <option value="English">English</option>
+                  <option value="History">History</option>
+                </select>
+              </div>
+              <div>
+                <label for="task-due-date">Due date</label>
+                <input type="date" id="task-due-date" name="due-date">
+              </div>
+              <div>
+                <label for="task-priority">Priority</label>
+                <select id="task-priority" name="priority">
+                  <option value="low">Low</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </div>
+            </div>
+          </form>
+        </section>
+        <section class="task-list-section assignment-list-section" aria-labelledby="task-list-heading">
+          <div class="section-heading compact-heading">
+            <h3 id="task-list-heading">All Assignments</h3>
+            <label class="search-control" for="assignment-search">
+              <span class="visually-hidden">Search assignments</span>
+              <input type="search" id="assignment-search" placeholder="Search assignments">
+            </label>
+          </div>
+          <ul id="task-list" aria-live="polite">
+            <li class="empty-state">No assignments yet. Add one to get started!</li>
+          </ul>
+        </section>
+      </section>
+
+      <!-- Attendance totals are calculated from the saved daily records. -->
+      <section class="view-panel" id="view-attendance" data-view-panel="attendance" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">SHOWING UP COUNTS</p>
+            <h2>Attendance</h2>
+          </div>
+        </div>
+        <section class="attendance-section" aria-labelledby="attendance-heading">
+          <h3 id="attendance-heading">Attendance Summary</h3>
+          <div class="task-summary attendance-summary" aria-label="Attendance summary">
+            <article class="summary-card">
+              <h4>Days Recorded</h4>
+              <p id="attendance-days">0</p>
+            </article>
+            <article class="summary-card">
+              <h4>Days Present</h4>
+              <p id="attendance-present">0</p>
+            </article>
+            <article class="summary-card">
+              <h4>Attendance Rate</h4>
+              <p id="attendance-rate">0%</p>
+            </article>
+          </div>
+          <form id="attendance-form" class="attendance-form">
+            <div>
+              <label for="attendance-date">Date</label>
+              <input type="date" id="attendance-date" name="date" required>
+            </div>
+            <div>
+              <label for="attendance-status">Status</label>
+              <select id="attendance-status" name="status">
+                <option value="present">Present</option>
+                <option value="absent">Absent</option>
+              </select>
+            </div>
+            <button class="primary-button" type="submit">Save Attendance</button>
+          </form>
+          <h4 class="attendance-history-heading">Attendance History</h4>
+          <ul id="attendance-list" aria-live="polite">
+            <li class="empty-state">No attendance recorded yet.</li>
+          </ul>
+        </section>
+      </section>
+
+      <!-- Subject statistics are calculated from the assignment list. -->
+      <section class="view-panel" id="view-subjects" data-view-panel="subjects" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">SUBJECT BREAKDOWN</p>
+            <h2>Subject Progress</h2>
+          </div>
+        </div>
+        <section id="subject-statistics" class="subject-grid" aria-live="polite" aria-label="Statistics by subject">
+          <p class="empty-state">Add assignments to see progress by subject.</p>
+        </section>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
+
+
+
+

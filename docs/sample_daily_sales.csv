@@ -1,0 +1,16 @@
+sale_date,item_name,category,unit,qty_prepared,qty_sold,qty_wasted,stockout_flag,notes
+2026-12-21,Masala Dosa,breakfast,plate,60,48,12,false,Regular Monday
+2026-12-21,Idli Vada,breakfast,plate,50,50,0,true,Ran out by 9:15
+2026-12-21,Veg Fried Rice,lunch,plate,70,55,15,false,-
+2026-12-21,Paneer Butter Masala,lunch,plate,40,36,4,false,-
+2026-12-21,Filter Coffee,beverage,cup,120,104,16,false,-
+2026-12-22,Masala Dosa,breakfast,plate,60,52,8,false,-
+2026-12-22,Idli Vada,breakfast,plate,55,49,6,false,-
+2026-12-22,Veg Fried Rice,lunch,plate,70,65,5,false,-
+2026-12-22,Paneer Butter Masala,lunch,plate,45,45,0,true,-
+2026-12-22,Filter Coffee,beverage,cup,120,96,24,false,-
+2026-12-23,Masala Dosa,breakfast,plate,60,58,2,false,-
+2026-12-23,Idli Vada,breakfast,plate,55,55,0,true,-
+2026-12-23,Veg Fried Rice,lunch,plate,75,70,5,false,-
+2026-12-23,Paneer Butter Masala,lunch,plate,45,42,3,false,-
+2026-12-23,Filter Coffee,beverage,cup,120,115,5,false,-

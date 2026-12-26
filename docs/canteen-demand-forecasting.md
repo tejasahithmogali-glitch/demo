@@ -495,7 +495,14 @@ backend/
   - Nightly scheduler, seed script (3 users, 14 items, 7 events, 826 demo sales), `pytest` suite **18 passed**.
   - Live smoke test on `uvicorn app.main:app` passed (`/health`, `/auth/login`, `/forecasts`, `/dashboard/summary`).
 - **Teja — still open:** Alembic migration, Docker Compose/deploy, Rohit's ML model integration, remaining sample JSON docs, Backend/DB slides.
-- **Rohit — not started yet.**
+- **Frontend built (React 19 + Vite, `frontend/`) — "CanteenCast", live-tested against the backend:**
+  - Login + role-aware shell (sidebar, mobile top bar), auth state in `localStorage`, 401 auto-logout.
+  - Forecast dashboard (p10/p50/p90, prep, driver chips, event/holiday banners, override/reset, run forecast).
+  - Daily sales sheet, CSV import (template download, drag-drop, batch stats, row errors), events & holidays, insights (Recharts), menu items.
+  - Dev proxy `/api` → backend; production build passes (`npm run build`, Insights/Recharts lazy-loaded).
+  - Headless-browser UI smoke test: all 7 routes, manager + staff roles, override, sales save, charts — 0 failures, 0 console errors; verified on desktop + 390px mobile.
+  - Seed DB restored clean; backend `pytest` still **18 passed**.
+- **Rohit — still open:** forecasting experiments notebook (ML vs baseline), realistic dataset collection via CSV import, Vercel deployment, Round 1 research + slide deck + rehearsal. (Note: frontend was implemented with custom CSS instead of Tailwind; events UI supports add + delete, editing events is API-only.)
 
 ---
 
@@ -557,16 +564,16 @@ backend/
 
 #### Build phase
 
-- [ ] Scaffold React + Vite + Tailwind + router + auth state
-- [ ] Login page + role-based landing
-- [ ] Daily sales form (date picker, item rows, prepared/sold/wasted, stockout toggle, validation, success/error states)
-- [ ] CSV upload page: template download, drag-drop, preview table, per-row error display, batch summary
-- [ ] Forecast dashboard: date + event banner + holiday-closed state; per item expected, range, recommended prep, "why" chips, override
-- [ ] Events & holidays calendar CRUD UI
-- [ ] History & accuracy page: trends, forecast vs actual, waste %, stockout %, worst items
+- [x] Scaffold React + Vite + router + auth state (React 19, Vite, react-router-dom, Recharts; styled with custom CSS design system instead of Tailwind)
+- [x] Login page + role-based landing (demo account quick sign-in; staff/manager/admin UI differences)
+- [x] Daily sales form (date picker, item rows, prepared/sold, auto-wasted, stockout toggle, validation, dirty tracking, success/error states)
+- [x] CSV upload page: template download, drag-drop, column guide, batch summary, per-row error display (file preview is server-validated, not parsed client-side)
+- [x] Forecast dashboard: date + event banner + holiday-closed state; per item expected, range, recommended prep, "why" chips, override
+- [x] Events & holidays calendar CRUD UI (upcoming/past lists, add with footfall multiplier, closed day, optional item-specific multipliers, delete; edit is API-only)
+- [x] History & accuracy page: sold vs wasted by day, top wasted items, waste %, stockout %, forecast sMAPE / WMAE / bias
 - [ ] Notebook: implement baseline, backtest, then LightGBM quantile model; tune; export `predict()` function + model artifact + metrics JSON
 - [ ] Collect realistic sample dataset and seed via CSV import
-- [ ] Integrate with real backend endpoints, test full daily loop with Teja
+- [x] Integrate with real backend endpoints, test full daily loop with Teja (pytest 18 passed; live API + headless-browser UI smoke test passed; dev proxy `/api` → FastAPI)
 - [ ] Deploy frontend (Vercel), final demo data + walkthrough
 
 ---

@@ -9,8 +9,9 @@ forecast tomorrow's demand per item, and adjust for holidays and events.
 
 ## Current status
 
-Basic backend prototype is **working end-to-end**:
+Prototype is **working end-to-end** with both backend and web frontend:
 
+**Backend (FastAPI, `backend/`)**
 - FastAPI + SQLAlchemy + SQLite (default) / PostgreSQL
 - JWT auth with roles (`staff`, `manager`, `admin`)
 - Menu items CRUD, calendar events CRUD (multi-day expansion, item-specific multipliers, closed holidays)
@@ -22,7 +23,20 @@ Basic backend prototype is **working end-to-end**:
 - Seed script with demo users, 14 menu items, events and ~826 demo sales rows
 - 18 automated tests (`pytest`)
 
+**Frontend (React 19 + Vite, `frontend/`)** — "CanteenCast"
+- Login page with demo account quick sign-in; JWT stored in `localStorage`
+- Forecast dashboard: date picker, event/holiday banners, p10/p50/p90 per item, recommended prep,
+  "why" chips (weekday, averages, event multipliers, fallbacks), manager override / reset, run forecast
+- Daily sales sheet: prepared / sold / auto-wasted / ran-out toggle, inline validation, dirty tracking
+- CSV import: template download, drag-drop upload, batch summary, per-row error table
+- Events & holidays: upcoming/past lists, add form with optional item-specific multipliers, delete
+- Insights: waste %, stockout rate, forecast sMAPE, sold-vs-wasted chart, top wasted items
+- Menu items: add, deactivate, reactivate
+- Role-aware UI (staff read-only on forecast overrides, events, menu)
+
 ## Quickstart
+
+### 1. Backend (terminal 1)
 
 Run from `backend/`:
 
@@ -39,6 +53,23 @@ python -m venv .venv
 
 No Docker or Postgres needed for the demo — SQLite file `backend/canteen.db` is used by default.
 
+### 2. Frontend (terminal 2)
+
+Run from `frontend/`:
+
+```powershell
+npm install
+npm run dev
+```
+
+Open **http://127.0.0.1:5173** and click a demo account to sign in.
+
+- The app calls `/api/*`; Vite's dev server proxies `/api` → `http://127.0.0.1:8000`
+  (stripping the `/api` prefix), so SPA routes like `/sales` and `/events` never collide with API routes.
+- `frontend/.env.example`: `VITE_BACKEND_URL` changes the proxy target; `VITE_API_BASE_URL` points the
+  built app at a deployed backend origin (no `/api` suffix).
+- Production build: `npm run build` → `dist/`, preview locally with `npm run preview` (port 4173, same proxy).
+
 ### Demo logins
 
 | Email | Password | Role |
@@ -48,7 +79,8 @@ No Docker or Postgres needed for the demo — SQLite file `backend/canteen.db` i
 | `staff@canteen.local` | `Staff@123` | staff |
 
 Login: `POST /auth/login` with `{"email": "...", "password": "..."}` → `access_token`.
-Then in Swagger click **Authorize** and paste the token.
+In the web app, the login page has one-click buttons for these three demo accounts.
+In Swagger, click **Authorize** and paste the token.
 
 ## Try the flow (curl / PowerShell)
 
@@ -134,6 +166,19 @@ backend/
     main.py      FastAPI app
     seed.py      demo data seed
   tests/
+frontend/
+  index.html
+  vite.config.js     dev/preview server + /api proxy to backend
+  public/            favicon
+  src/
+    main.jsx         entry
+    App.jsx          routes + auth guard (Insights page lazy-loaded)
+    api.js           fetch wrapper + API base (/api)
+    auth.jsx         auth context (token + user in localStorage)
+    utils.js         date/number/format helpers
+    styles.css       custom design system (no Tailwind)
+    components/      Layout (sidebar shell), UI primitives (icons, banners, stat cards)
+    pages/           Login, Forecast, SalesEntry, ImportCsv, Events, Insights, Menu
 docs/
 ```
 

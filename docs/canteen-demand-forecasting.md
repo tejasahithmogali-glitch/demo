@@ -487,9 +487,14 @@ backend/
 
 ### Progress snapshot (as of 2026-12-26)
 
-- **Repo:** `https://github.com/tejasahithmogali-glitch/demo` (`main`) — initial docs + backend foundation pushed (`5970a08`).
-- **Teja — done:** architecture + DB design doc, ERD, SQLAlchemy models for all 8 tables, Pydantic API contract schemas, config / DB session / security scaffolding, `.env.example`, requirements, local venv set up, models + schemas import verified.
-- **Teja — next:** FastAPI entrypoint, services (ingestion, forecast engine), routes, seed script, scheduler, tests.
+- **Repo:** `https://github.com/tejasahithmogali-glitch/demo` (`main`).
+- **Teja — backend prototype is working end-to-end:**
+  - DB models for all 8 tables, Pydantic contracts, config / security.
+  - Services: CSV + form ingestion, events/holidays, baseline forecast engine, dashboard accuracy.
+  - API routes: auth, items, sales (+ CSV import), events, forecasts (+ override), dashboard, models (+ retrain).
+  - Nightly scheduler, seed script (3 users, 14 items, 7 events, 826 demo sales), `pytest` suite **18 passed**.
+  - Live smoke test on `uvicorn app.main:app` passed (`/health`, `/auth/login`, `/forecasts`, `/dashboard/summary`).
+- **Teja — still open:** Alembic migration, Docker Compose/deploy, Rohit's ML model integration, remaining sample JSON docs, Backend/DB slides.
 - **Rohit — not started yet.**
 
 ---
@@ -515,21 +520,23 @@ backend/
 - [x] SQLAlchemy models for the full schema (`users`, `menu_items`, `daily_sales`, `ingestion_batches`, `calendar_events`, `event_item_effects`, `model_versions`, `forecasts`) with constraints, indexes, Postgres JSONB variant
 - [x] Pydantic request/response schemas (API contract) for auth, items, sales, CSV import, events, forecasts, models, dashboard
 - [x] Push project (docs + backend foundation) to GitHub — commit `5970a08`
-- [ ] Add FastAPI entrypoint (`app/main.py`), CORS, exception handlers, `/health`
-- [ ] Alembic migration for the schema (tables currently created via `create_all` for dev)
-- [ ] Seed script: demo users, ~15 menu items, events, 60 days of demo sales, baseline model
-- [ ] JWT auth + role guards (`staff`, `manager`, `admin`) routes
-- [ ] `menu_items` CRUD endpoints
-- [ ] `calendar_events` CRUD with multi-day expansion + closure flag
-- [ ] Form sales endpoint with upsert + validation
-- [ ] CSV import endpoint: parsing, per-row validation, partial success, error report, batch log
-- [ ] Feature builder (`features.py`): lags, rolling means, weekday, holiday/event flags
-- [ ] Baseline forecaster (weekday moving average × event multiplier) + fallback rules
-- [ ] Integrate Rohit's model; model registry + promotion logic
-- [ ] `forecasts` endpoints: run + GET with drivers + override
-- [ ] Scheduler: nightly forecast (22:00), weekly retrain
-- [ ] Dashboard aggregate endpoints (waste %, stockout %, sMAPE, top wasted items)
-- [ ] `pytest` coverage: CSV validation cases, holiday-closed forecast, new-item fallback, upsert idempotency
+- [x] Add FastAPI entrypoint (`app/main.py`), CORS, exception handlers, `/health`
+- [x] Seed script: demo users, 14 menu items, events, 60 days of demo sales, baseline model
+- [x] JWT auth + role guards (`staff`, `manager`, `admin`) routes
+- [x] `menu_items` CRUD endpoints
+- [x] `calendar_events` CRUD with multi-day expansion + closure flag + item-specific multipliers
+- [x] Form sales endpoint with upsert + validation
+- [x] CSV import endpoint: parsing, per-row validation, partial success, error report, batch log
+- [x] Feature builder (`features.py`): lags, rolling means, weekday, holiday/event flags
+- [x] Baseline forecaster (weekday moving average × event multiplier) + fallback rules
+- [x] Model registry + rolling-origin baseline backtest/retrain (`POST /models/retrain`)
+- [x] `forecasts` endpoints: run + GET with drivers + override
+- [x] Scheduler: nightly forecast (22:00), weekly retrain
+- [x] Dashboard aggregate endpoints (waste %, stockout %, sMAPE, top wasted items)
+- [x] `pytest` coverage (18 tests): baseline math, CSV validation, holiday-closed forecast, new-item fallback, upsert idempotency, events, override, dashboard
+- [x] `README.md` with quickstart, API overview, demo logins, handoff notes for Rohit
+- [ ] Add Alembic migration for the schema (currently created via `create_all` on startup)
+- [ ] Integrate Rohit's ML model + promotion logic (baseline retrain already in place)
 - [ ] Docker Compose with Postgres; deploy backend + DB, hand off final base URL to Rohit
 
 ---

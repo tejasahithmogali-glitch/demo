@@ -13,7 +13,7 @@ class Settings(BaseSettings):
 
     database_url: str = "sqlite:///./canteen.db"
 
-    jwt_secret: str = "dev-secret-change-me"
+    jwt_secret: str = "dev-only-secret-change-me-at-least-32-chars"
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60 * 24
 

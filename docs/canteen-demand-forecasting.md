@@ -1,7 +1,7 @@
 # Canteen Demand Forecasting — End-to-End Architecture & 2-Person Checklist
 
 > Round 1 deliverable: explain the approach — **no code required**, only a clear design, data model, forecast plan, and demo story.
-> Focus split: **Person A (you) = Database + Backend**, **Person B = Frontend + Forecasting experiments + Presentation**.
+> Focus split: **Person A — Teja = Database + Backend**, **Person B — Rohit = Frontend + Forecasting experiments + Presentation**.
 
 ---
 
@@ -56,14 +56,14 @@ Next day's actual sales  ◄─────────────────�
 
 ```mermaid
 flowchart LR
-  subgraph Client["Frontend — React PWA (Person B)"]
+  subgraph Client["Frontend — React PWA (Rohit)"]
     A1[Sales Entry Form]
     A2[CSV Upload]
     A3[Forecast Dashboard]
     A4[Events & Holidays Calendar]
   end
 
-  subgraph Backend["Backend API — FastAPI (Person A)"]
+  subgraph Backend["Backend API — FastAPI (Teja)"]
     B1[Auth / Roles]
     B2[Sales & CSV Ingestion]
     B3[Menu & Events API]
@@ -71,12 +71,12 @@ flowchart LR
     B5[Dashboard / Accuracy API]
   end
 
-  subgraph Jobs["Scheduler — APScheduler / cron (Person A)"]
+  subgraph Jobs["Scheduler — APScheduler / cron (Teja)"]
     J1[Nightly Forecast 22:00]
     J2[Weekly Retrain]
   end
 
-  subgraph Engine["Forecast Engine — Python (B experiments, A productionizes)"]
+  subgraph Engine["Forecast Engine — Python (Rohit experiments, Teja productionizes)"]
     M1[Feature Builder]
     M2[Model<br/>Baseline → LightGBM quantile]
     M3[Prep Recommender<br/>p50/p90 → prep qty]
@@ -111,11 +111,11 @@ flowchart LR
 | Database | Single source of truth: sales, items, events, forecasts, model versions | **PostgreSQL** (Supabase / Neon free tier or Docker locally) |
 | Deployment | Backend + DB on Render/Railway, frontend on Vercel; Docker Compose locally | Free tiers sufficient for a demo |
 
-**Why FastAPI?** Same language as the ML/forecasting code (Python), auto-generated OpenAPI docs (great for Person B to integrate against), strong validation via Pydantic.
+**Why FastAPI?** Same language as the ML/forecasting code (Python), auto-generated OpenAPI docs (great for Rohit to integrate against), strong validation via Pydantic.
 
 ---
 
-## 4. Database Design (Person A's core focus)
+## 4. Database Design (Teja's core focus)
 
 ### 4.1 ERD
 
@@ -356,7 +356,7 @@ backend/
 
 - **CSV columns:** `sale_date,item_name,category,unit,qty_prepared,qty_sold,qty_wasted,stockout_flag,notes` (see `docs/sample_daily_sales.csv`).
 - **Validation per row:** valid ISO date (`YYYY-MM-DD`, not future), item name exists in `menu_items` (case-insensitive match; unknown item → error row, not silent create), non-negative integers, `qty_sold + qty_wasted = qty_prepared` when both present (else derive `qty_wasted = qty_prepared - qty_sold`), no duplicate `(item, date)` within the file.
-- **All-or-nothing? No — partial success:** valid rows are upserted; invalid rows are reported by row number in `ingestion_batches.error_report` and shown in the UI (Person B renders the report).
+- **All-or-nothing? No — partial success:** valid rows are upserted; invalid rows are reported by row number in `ingestion_batches.error_report` and shown in the UI (Rohit renders the report).
 - **Idempotent:** re-uploading the same file updates existing rows (`ON CONFLICT (item_id, sale_date) DO UPDATE`), never duplicates.
 - **Audit:** every upload creates an `ingestion_batches` row with counts and errors.
 
@@ -440,7 +440,7 @@ backend/
 
 ---
 
-## 7. Frontend Screens (Person B)
+## 7. Frontend Screens (Rohit)
 
 1. **Login** — role-aware landing (staff → data entry, manager → dashboard).
 2. **Daily Sales Entry** — date picker, item list with prepared / sold / wasted inputs, stockout toggle, save; fast on mobile.
@@ -470,7 +470,7 @@ backend/
 
 ### Ownership matrix
 
-| Workstream | Person A (You) | Person B |
+| Workstream | Teja (Person A) | Rohit (Person B) |
 |---|---|---|
 | Database schema, ERD, migrations, seed data | **Owner** | Reviewer |
 | Backend API, auth, ingestion, CSV validation | **Owner** | Consumer |
@@ -481,47 +481,60 @@ backend/
 | Architecture diagram, slides, demo script | Backend/DB slides | **Lead** (deck + delivery) |
 
 **Handoff contract (agree before building):**
-- Person A shares **OpenAPI docs + sample JSON fixtures** for every endpoint early so Person B can build with mocks.
-- Person B delivers the model as a **pure function + artifact**: `predict(features_df) -> DataFrame[p50, p90]`, plus the exact feature list and backtest metrics. Person A wraps it in `forecast_engine.py`.
+- Teja shares **OpenAPI docs + sample JSON fixtures** for every endpoint early so Rohit can build with mocks.
+- Rohit delivers the model as a **pure function + artifact**: `predict(features_df) -> DataFrame[p50, p90]`, plus the exact feature list and backtest metrics. Teja wraps it in `forecast_engine.py`.
 - One shared repo, branch per feature, PR review by the other.
+
+### Progress snapshot (as of 2026-12-26)
+
+- **Repo:** `https://github.com/tejasahithmogali-glitch/demo` (`main`) — initial docs + backend foundation pushed (`5970a08`).
+- **Teja — done:** architecture + DB design doc, ERD, SQLAlchemy models for all 8 tables, Pydantic API contract schemas, config / DB session / security scaffolding, `.env.example`, requirements, local venv set up, models + schemas import verified.
+- **Teja — next:** FastAPI entrypoint, services (ingestion, forecast engine), routes, seed script, scheduler, tests.
+- **Rohit — not started yet.**
 
 ---
 
-### Person A (You) — Database & Backend Checklist
+### Teja (Person A) — Database & Backend Checklist
 
 #### Round 1 (no code — design & presentation)
 
-- [ ] Finalize ERD (mermaid/dbdiagram) for `users`, `menu_items`, `daily_sales`, `ingestion_batches`, `calendar_events`, `event_item_effects`, `model_versions`, `forecasts`
-- [ ] Write schema doc: columns, types, constraints, indexes, why each table exists
-- [ ] Define API contract table (endpoint, method, payload, response, role) with 3–4 sample JSONs
-- [ ] Document CSV validation rules + idempotent upsert strategy
-- [ ] Document nightly forecast pipeline step-by-step (incl. holiday closure = 0, fallback for new items)
-- [ ] Draw end-to-end architecture diagram
-- [ ] Prepare "Backend & DB" slides: ERD, API flow, data security/roles, accuracy view
-- [ ] Define tech stack, hosting plan, and env/secret handling
-- [ ] Write down 3 design decisions you will defend in Q&A (e.g., unique item-date, stored forecasts, quantiles)
+- [x] Finalize ERD (mermaid/dbdiagram) for `users`, `menu_items`, `daily_sales`, `ingestion_batches`, `calendar_events`, `event_item_effects`, `model_versions`, `forecasts`
+- [x] Write schema doc: columns, types, constraints, indexes, why each table exists
+- [x] Define API contract table (endpoint, method, payload, response, role)
+- [ ] Add sample JSON responses for the remaining endpoints (login, items, sales, CSV import errors, events, dashboard, retrain) — forecast sample done
+- [x] Document CSV validation rules + idempotent upsert strategy
+- [x] Document nightly forecast pipeline step-by-step (incl. holiday closure = 0, fallback for new items)
+- [x] Draw end-to-end architecture diagram
+- [x] Define tech stack, hosting plan, and env/secret handling (`.env.example`)
+- [x] Write down key design decisions to defend in Q&A (unique item-date, stored forecasts, quantiles, events-as-data, drivers) — §4.4
+- [ ] Prepare "Backend & DB" slides (content is ready in this doc; deck not built yet)
 
 #### Build phase (after Round 1)
 
-- [ ] Set up FastAPI skeleton, `.env`, Docker Compose with Postgres
-- [ ] SQLAlchemy models + Alembic migration for the full schema; seed ~15 menu items
-- [ ] JWT auth + role guards (`staff`, `manager`, `admin`)
+- [x] Set up FastAPI project scaffold: config, DB engine/session, domain exceptions, password hashing + JWT helpers, requirements, `.env.example`
+- [x] SQLAlchemy models for the full schema (`users`, `menu_items`, `daily_sales`, `ingestion_batches`, `calendar_events`, `event_item_effects`, `model_versions`, `forecasts`) with constraints, indexes, Postgres JSONB variant
+- [x] Pydantic request/response schemas (API contract) for auth, items, sales, CSV import, events, forecasts, models, dashboard
+- [x] Push project (docs + backend foundation) to GitHub — commit `5970a08`
+- [ ] Add FastAPI entrypoint (`app/main.py`), CORS, exception handlers, `/health`
+- [ ] Alembic migration for the schema (tables currently created via `create_all` for dev)
+- [ ] Seed script: demo users, ~15 menu items, events, 60 days of demo sales, baseline model
+- [ ] JWT auth + role guards (`staff`, `manager`, `admin`) routes
 - [ ] `menu_items` CRUD endpoints
 - [ ] `calendar_events` CRUD with multi-day expansion + closure flag
 - [ ] Form sales endpoint with upsert + validation
 - [ ] CSV import endpoint: parsing, per-row validation, partial success, error report, batch log
 - [ ] Feature builder (`features.py`): lags, rolling means, weekday, holiday/event flags
 - [ ] Baseline forecaster (weekday moving average × event multiplier) + fallback rules
-- [ ] Integrate Person B's model; model registry + promotion logic
-- [ ] `forecasts` upsert endpoint + GET with drivers + override endpoint
-- [ ] Scheduler: nightly forecast (22:00), weekly retrain, refresh accuracy view
+- [ ] Integrate Rohit's model; model registry + promotion logic
+- [ ] `forecasts` endpoints: run + GET with drivers + override
+- [ ] Scheduler: nightly forecast (22:00), weekly retrain
 - [ ] Dashboard aggregate endpoints (waste %, stockout %, sMAPE, top wasted items)
 - [ ] `pytest` coverage: CSV validation cases, holiday-closed forecast, new-item fallback, upsert idempotency
-- [ ] CORS for frontend origin, OpenAPI docs, deploy backend + DB; hand off final base URL to Person B
+- [ ] Docker Compose with Postgres; deploy backend + DB, hand off final base URL to Rohit
 
 ---
 
-### Person B — Frontend, Forecasting Experiments & Presentation Checklist
+### Rohit (Person B) — Frontend, Forecasting Experiments & Presentation Checklist
 
 #### Round 1 (no code — research, design & presentation)
 
@@ -532,7 +545,7 @@ backend/
 - [ ] Define backtest protocol (rolling-origin, last 4–6 weeks) and metric definitions (WMAE, sMAPE, waste %, stockout %)
 - [ ] Estimate impact with explicit assumptions (e.g., waste 15% → 10% on X meals/day = ₹Y saved)
 - [ ] Design event/holiday UX: how a manager adds an event, multiplier, closed day
-- [ ] Build the slide deck (lead) incl. architecture + DB visuals from Person A, and demo script
+- [ ] Build the slide deck (lead) incl. architecture + DB visuals from Teja, and demo script
 - [ ] Rehearse the 5–7 minute pitch and split speaking parts
 
 #### Build phase
@@ -546,7 +559,7 @@ backend/
 - [ ] History & accuracy page: trends, forecast vs actual, waste %, stockout %, worst items
 - [ ] Notebook: implement baseline, backtest, then LightGBM quantile model; tune; export `predict()` function + model artifact + metrics JSON
 - [ ] Collect realistic sample dataset and seed via CSV import
-- [ ] Integrate with real backend endpoints, test full daily loop with Person A
+- [ ] Integrate with real backend endpoints, test full daily loop with Teja
 - [ ] Deploy frontend (Vercel), final demo data + walkthrough
 
 ---
